@@ -5,7 +5,7 @@ const WORLDS=[
 {id:'w1',name:'THE SHALLOWS',tag:'Where the belt begins',bg:1,tint:null,foes:{drone:6,swarm:1},boss:{type:'harvester',guard:'HARVESTER GUARD',hp:30,shield:9,size:24},perk:'shield',perkText:'Shields +1 on every ship',
  story:'Every road out of the belt is shut. A beacon is calling from its edge, on a frequency nobody has used for twenty years.',
  levels:[
- ['FIRST LIGHT','patrol',22,'Twenty-two seconds of loose rock between you and the first marker. The beacon is somewhere past it.',[[1.5,'MARA','Lantern to {P}. I’m Mara. If you can hear me, you’re already doing better than the last radio.'],[13,'MARA','See the glow inside the rocks? That’s Asteria’s core. Still warm.']]],
+ ['FIRST LIGHT','patrol',22,'Loose rock all the way to the first marker. The beacon is somewhere past it.',[[1.5,'MARA','Lantern to {P}. I’m Mara. If you can hear me, you’re already doing better than the last radio.'],[13,'MARA','See the glow inside the rocks? That’s Asteria’s core. Still warm.']]],
  ['THE COLLECTORS','intercept',5,'Drones used to gather stone for the cities. Now they gather ships.',[[1.5,'MARA','Drones. They built our houses once.'],['gate','MARA','They weren’t shooting to kill, {P}. They were herding you.']]],
  ['QUARRY','quarry',3,'This was a marble quarry. The rocks still split along the old cuts. Line up with the glowing cracks.',[[1.5,'MARA','Aim for the cracks. My grandfather cut stone here. He said rock wants to break.'],['half','MARA','He’d have liked you.']]],
  ['BLACK BOX','salvage',3,'Three flight recorders from the evacuation are still out there, still blinking.',[[1.5,'MARA','Three recorders. Bring them home, I’ll do the listening.'],['gate','MARA','It’s just people. Asking if anyone else can hear them.']]],
@@ -76,9 +76,11 @@ const WORLDS=[
 const XY=[[9,80],[27,68],[46,82],[66,70],[88,80],[84,49],[63,42],[41,52],[17,42],[48,17]];
 const TYPE={patrol:'PATROL',intercept:'INTERCEPTION',quarry:'QUARRY',salvage:'RECOVERY',rush:'SPEED RUN',moon:'ESCAPE',storm:'GRAVITY STORM',boss:'GUARD'};
 const GOAL={patrol:n=>'Survive '+n+' seconds, then fly through the gate.',intercept:n=>'Destroy '+n+' drones, then fly through the gate.',quarry:n=>'Land '+n+' crack shots, then fly through the gate.',salvage:n=>'Recover '+n+' golden cores, then fly through the gate.',rush:n=>'Stay alive at full speed for '+n+' seconds.',moon:n=>'Break the seal, fly through '+n+' gaps and get out.',storm:n=>'Survive the gravity storm for '+n+' seconds.'};
+// how long the levels are: seconds, drones, cracks or gaps are multiplied by these. Salvage keeps its number and spreads it over SPAN seconds.
+const LONGER={patrol:2.6,rush:2.1,storm:2.2,intercept:2.9,quarry:3.6,moon:2.6,salvage:1,boss:1},SPAN=62;
 const chapters=[];
-WORLDS.forEach((w,wi)=>w.levels.forEach(([title,mode,goal,brief,radio],i)=>{const last=i===9,b=w.boss,name=last?title.replace(/^THE /,''):b.guard;
- chapters.push({id:w.id+'-'+(i+1),w:wi,n:i+1,code:(wi+1)+'-'+(i+1),title,short:String(i+1),type:last?'CAPITAL SHIP':TYPE[mode],mode:mode==='boss'?'duel':mode,goal,bg:w.bg,x:XY[i][0],y:XY[i][1],lvl:1+(wi*10+i)/49*2.9,reward:60+wi*30+i*8+(last?200:0),brief,radio,foes:w.foes,
+WORLDS.forEach((w,wi)=>w.levels.forEach(([title,mode,goal0,brief,radio0],i)=>{const goal=Math.round(goal0*LONGER[mode]),radio=radio0.map(([w,...m],k)=>[k&&typeof w==='number'?w*LONGER[mode]:w,...m]);const last=i===9,b=w.boss,name=last?title.replace(/^THE /,''):b.guard;
+ chapters.push({id:w.id+'-'+(i+1),w:wi,n:i+1,code:(wi+1)+'-'+(i+1),title,short:String(i+1),type:last?'CAPITAL SHIP':TYPE[mode],mode:mode==='boss'?'duel':mode,goal,bg:w.bg,x:XY[i][0],y:XY[i][1],lvl:1+(wi*10+i)/49*2.9,reward:60+wi*30+i*8+(last?200:0),brief,radio,foes:w.foes,span:mode==='salvage'?SPAN+wi*3:['patrol','rush','storm'].includes(mode)?goal:0,
   objective:mode==='boss'?'Defeat the '+name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())+', then fly through the gate.':GOAL[mode](goal),
   look:{flip:(i*7+wi)%2===1,zoom:1.06+((i*5)%7)*.075,px:((i*3)%5)*.05-.1,dark:.16+((i*4)%5)*.045},
   boss:mode==='boss'?{type:b.type,name,size:last?b.size:b.size*.70,hp:last?b.hp:b.hp*.46,shield:last?b.shield:b.shield*.5,tier:wi,last}:null})}));

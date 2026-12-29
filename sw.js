@@ -1,5 +1,5 @@
 // Change VERSION on every release so players get the new files.
-const VERSION='shatterbelt-4.0.2';
+const VERSION='shatterbelt-4.1.0';
 const FILES=['./','index.html','style.css','deepspace.css','rocks3d.js','ship3d.js','odyssey.js','game.js','story.js','qrcode.js','extras.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','bosses.webp','dreadnought.webp','eclipse-ship.webp','flight-assets.webp','ships.webp','galaxy.webp','hangar.webp','nebula.webp','sectors.webp','soundtrack.mp3','boss-theme.mp3','1-bass.mp3','2-drums.mp3','3-arp.mp3','4-lead.mp3','5-peak.mp3','film.mp3','fx.mp3'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // Only this game's caches: other games share the same origin.

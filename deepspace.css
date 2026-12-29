@@ -155,3 +155,5 @@ em.shat::before,em.shat::after{color:var(--accent);text-shadow:0 0 35px #36bcfc6
 #game:not(.flying) #buff-status{display:none!important}
 @media(max-height:550px){#boss-hud{top:10px!important;left:31%!important;right:auto!important;width:25vw!important;transform:none!important;padding:6px 9px!important;margin:0!important}#boss-tip{display:none}#boss-phase{display:none}.radio-on #buff-status{bottom:88px}}
 .menu-content .coffee-main{display:flex;width:100%;box-sizing:border-box;margin-top:12px;min-height:46px;font-size:13px}
+.touch.thumb-mode .touch-controls .joystick,.touch.thumb-mode .touch-controls .dpad{display:none!important}.touch.thumb-mode .combat-buttons{margin-left:auto}
+#game:not(.touch).flying #space{cursor:crosshair}
